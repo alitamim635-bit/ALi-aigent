@@ -1,0 +1,38 @@
+name: publish-approved
+# فقط دستی اجرا می‌شود؛ هرگز زمان‌بندی خودکار ندارد.
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "فقط نشان بده چه چیزی منتشر می‌شود"
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency: publish-approved
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: انتشار موارد تأییدشده
+        run: python main.py publish --live ${{ inputs.dry_run && '--dry-run' || '' }}
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+          YT_PRIVACY: ${{ vars.YT_PRIVACY || 'private' }}
+      - name: ذخیرهٔ وضعیت
+        if: always()
+        run: |
+          git config user.name "personal-agent"
+          git config user.email "agent@users.noreply.github.com"
+          git add state output
+          git diff --cached --quiet || git commit -m "agent: publish run"
+          git push
