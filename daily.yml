@@ -1,0 +1,29 @@
+name: daily-agent
+on:
+  schedule:
+    - cron: "0 5 * * *"   # ۰۵:۰۰ UTC = ۰۸:۳۰ به وقت تهران
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: daily-agent
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: اجرای دستیار (هرگز منتشر نمی‌کند)
+        run: python main.py daily
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: ذخیرهٔ خروجی و وضعیت در مخزن
+        if: always()
+        run: |
+          git config user.name "personal-agent"
+          git config user.email "agent@users.noreply.github.com"
+          git add output state
+          git diff --cached --quiet || git commit -m "agent: daily run"
+          git push
