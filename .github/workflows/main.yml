@@ -29,7 +29,7 @@ jobs:
             requirements-dev.txt
 
       - name: نصب وابستگی‌ها
-        run: pip install -r requirements-dev.txt
-
+        run: pip install 
+        -r requirements-dev.txt
       - name: اجرای تست‌ها (بدون اینترنت و بدون کلید)
         run: python -m pytest -q
