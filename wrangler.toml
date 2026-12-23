@@ -5,5 +5,5 @@ pages_build_output_dir = "./public"
 [[d1_databases]]
 binding = "DB"
 database_name = "ali-aigent-db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "4a5af721-e0ab-48f4-96b8-4e4360b0f950"
 migrations_dir = "migrations"
