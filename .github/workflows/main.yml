@@ -1,25 +1,30 @@
-name: tests
-
+name: Python legacy tests
 on:
   push:
     branches: [main]
+    paths:
+      - 'agent/**'
+      - 'main.py'
+      - 'test_agent.py'
+      - 'requirements*.txt'
   pull_request:
+    paths:
+      - 'agent/**'
+      - 'main.py'
+      - 'test_agent.py'
+      - 'requirements*.txt'
   workflow_dispatch:
-
 permissions:
   contents: read
-
 concurrency:
-  group: tests-${{ github.ref }}
+  group: python-tests-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
   pytest:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -27,9 +32,7 @@ jobs:
           cache-dependency-path: |
             requirements.txt
             requirements-dev.txt
-
       - name: نصب وابستگی‌ها
-        run: pip install 
-        -r requirements-dev.txt
-      - name: اجرای تست‌ها (بدون اینترنت و بدون کلید)
+        run: pip install -r requirements-dev.txt
+      - name: اجرای تست‌ها
         run: python -m pytest -q

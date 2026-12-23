@@ -1,0 +1,30 @@
+name: Web app checks
+on:
+  push:
+    branches: [main, feature/web-cloudflare-dashboard]
+  pull_request:
+    branches: [main]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check JavaScript syntax
+        run: |
+          node --check public/app.js
+          node --check 'functions/api/[[path]].js'
+      - name: Check D1 migration
+        run: |
+          python - <<'PY'
+          import sqlite3
+          from pathlib import Path
+          db=sqlite3.connect(':memory:')
+          db.executescript(Path('migrations/0001_initial.sql').read_text())
+          assert db.execute("select count(*) from sqlite_master where type='table' and name in ('notes','drafts')").fetchone()[0] == 2
+          print('D1 schema OK')
+          PY
+      - name: Check deployment assets
+        run: test -f public/index.html && test -f wrangler.toml && test -f 'functions/api/[[path]].js'
